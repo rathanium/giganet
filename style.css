@@ -246,3 +246,4 @@ body,.card,.gig,.goal,.online-card,#topbar,#tabbar{transition:background-color .
 .shift-row.live{border-color:var(--acc)}
 .notif-banner{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;border-radius:14px;background:rgba(255,194,75,.14);border:1px solid rgba(255,194,75,.45);font-size:13px;font-weight:600}
 .notif-banner .btn{flex-shrink:0}
+.tone-ctl{display:flex;gap:6px;align-items:center}

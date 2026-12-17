@@ -62,7 +62,7 @@ const KEY = 'd2w-state-v1';
 const blankProfile = () => ({ fullName: '', since: '', phone: '', area: '', kyc: { aadhaar: false, pan: false, dl: false }, rating: 4.8, work: 'Night', base: { accepted: 0, completed: 0, ongoing: 0, hours: 0 } });
 const defaults = () => ({
   onboarded: false, name: '', skills: [], online: false, sound: true, freq: 'normal', goal: 1500,
-  theme: 'auto', nightFirst: true, locMode: 'gps', loc: null, city: 'Bengaluru', gigFilter: 'all', offersOn: true, seen: {}, shiftIn: null, shifts: [],
+  theme: 'auto', nightFirst: true, locMode: 'gps', loc: null, city: 'Bengaluru', gigFilter: 'all', offersOn: true, tone: 'alarm', toneRepeat: true, seen: {}, shiftIn: null, shifts: [],
   wallet: 0, cashedOut: 0, lifetime: 0, rating: 4.8, ratings: 0, hoursDone: 0,
   accepted: 0, declined: 0, since: Date.now(), profile: blankProfile(),
   tx: [], jobs: [], feed: [], inbox: [], seq: 1,
@@ -262,21 +262,49 @@ function showAlert(ico, title, body) {
   if (navigator.vibrate) try { navigator.vibrate([80, 60, 80]); } catch {}
 }
 $('#al-ok').onclick = () => $('#alert').classList.add('hidden');
+// ---------- Sounds (generated in-app, no files) ----------
+// Each tone: list of [freq Hz, start s, length s, wave, volume]
+const TONES = {
+  alarm:   { label: 'Gig alarm',     notes: [[988,0,.12,'square',.18],[1319,.14,.12,'square',.18],[988,.28,.12,'square',.18],[1319,.42,.22,'square',.18]] },
+  siren:   { label: 'Rush siren',    sweep: true },
+  digital: { label: 'Digital beep',  notes: [[2093,0,.07,'square',.14],[2093,.12,.07,'square',.14],[2093,.24,.07,'square',.14],[2637,.40,.16,'square',.14]] },
+  marimba: { label: 'Marimba',       notes: [[523,0,.25,'triangle',.4],[659,.13,.25,'triangle',.4],[784,.26,.25,'triangle',.4],[1047,.39,.4,'triangle',.4]] },
+  chime:   { label: 'Soft chime',    notes: [[880,0,.2,'sine',.25],[1175,.12,.2,'sine',.25],[880,.24,.2,'sine',.25]] },
+};
+const MONEY = [[1319,0,.08,'square',.12],[1568,.09,.08,'square',.12],[2093,.18,.3,'triangle',.3]];
 let actx;
+function ac() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+// Phones only allow sound after a tap: unlock audio on the first touch.
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { try { ac(); } catch {} }, { once: true, capture: true }));
+function playNotes(notes) {
+  const c = ac(), t0 = c.currentTime + 0.02;
+  notes.forEach(([f, st, len, type, vol]) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f;
+    const t = t0 + st;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + 0.02);
+  });
+}
+function playSiren() {
+  const c = ac(), t = c.currentTime + 0.02, o = c.createOscillator(), g = c.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(700, t);
+  for (let i = 0; i < 3; i++) { o.frequency.linearRampToValueAtTime(1400, t + i * 0.3 + 0.15); o.frequency.linearRampToValueAtTime(700, t + i * 0.3 + 0.3); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.setValueAtTime(0.12, t + 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1);
+}
+function playTone(key) {
+  const T = TONES[key] || TONES.alarm;
+  try { T.sweep ? playSiren() : playNotes(T.notes); } catch {}
+}
 function chime(kind = 'offer') {
   if (!S.sound) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const notes = kind === 'money' ? [660, 880, 1320] : [880, 1175, 880];
-    notes.forEach((f, i) => {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      const t = actx.currentTime + i * 0.12;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.22);
-    });
-  } catch {}
-  try { if (navigator.vibrate) navigator.vibrate(kind === 'money' ? [60, 40, 60] : [200, 80, 200]); } catch {}
+  try { kind === 'money' ? playNotes(MONEY) : playTone(S.tone); } catch {}
+  try { if (navigator.vibrate) navigator.vibrate(kind === 'money' ? [60, 40, 60] : [300, 100, 300, 100, 300]); } catch {}
 }
 
 // ---------- Navigation ----------
@@ -518,6 +546,8 @@ function renderProfile() {
   $('#sound-toggle').classList.toggle('on', S.sound);
   $('#night-toggle').classList.toggle('on', S.nightFirst);
   $('#offers-toggle').classList.toggle('on', S.offersOn);
+  $('#tone-sel').value = S.tone || 'alarm';
+  $('#repeat-toggle').classList.toggle('on', S.toneRepeat);
   $('#goal-sel').value = String(S.goal);
   $('#loc-sel').value = S.locMode;
   updateNotifBtn();
@@ -546,6 +576,10 @@ async function testNotify() {
   catch { try { new Notification('D2W test notification ✅', { body: 'Gig offers will look like this.' }); } catch { toast("Couldn't show a notification"); } }
 }
 $('#test-notif').onclick = testNotify;
+$('#tone-sel').innerHTML = Object.entries(TONES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('');
+$('#tone-sel').onchange = e => { S.tone = e.target.value; save(); playTone(S.tone); };
+$('#tone-play').onclick = () => playTone(S.tone);
+$('#repeat-toggle').onclick = () => { S.toneRepeat = !S.toneRepeat; save(); renderProfile(); };
 $('#nb-btn').onclick = askNotif;
 $('#night-toggle').onclick = () => { S.nightFirst = !S.nightFirst; save(); renderProfile(); };
 $('#goal-sel').onchange = e => { S.goal = +e.target.value; save(); };
@@ -655,7 +689,7 @@ function showOffer(g) {
   chime('offer');
   systemNotify(g);
   clearInterval(offerTick);
-  offerTick = setInterval(() => { offerLeft--; updateRing(); if (offerLeft <= 0) closeOffer('timeout'); }, 1000);
+  offerTick = setInterval(() => { offerLeft--; updateRing(); if (S.toneRepeat && offerLeft > 0 && (OFFER_SECS - offerLeft) % 3 === 0) chime('offer'); if (offerLeft <= 0) closeOffer('timeout'); }, 1000);
 }
 function updateRing() {
   $('#offer-count').textContent = Math.max(0, offerLeft);
