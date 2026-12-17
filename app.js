@@ -32,6 +32,8 @@ const SKILLS = {
 };
 // Proxy delivery: one short order at a time, paid ₹30–60 per order (text labels only, no logos).
 const PARTNERS = [
+  { name: 'Zomato proxy',    jobs: ['Food order drop', 'Dinner rush order drop', 'Biryani order drop', 'Late-night food order drop', 'Café order drop'] },
+  { name: 'Swiggy proxy',    jobs: ['Food order drop', 'Lunch rush order drop', 'Dessert order drop', 'Late-night food order drop', 'Instamart order drop'] },
   { name: 'Blinkit proxy',   jobs: ['Grocery order drop', '10-min essentials drop', 'Fruits & veg order drop', 'Dairy & bread order drop', 'Late-night snacks drop'] },
   { name: 'Zepto proxy',     jobs: ['Quick grocery drop', 'Snacks & beverages drop', 'Household items drop', 'Baby care order drop', 'Late-night essentials drop'] },
   { name: 'Warehouse proxy', jobs: ['Dark store order picking', 'Order packing batch', 'Rack restock task', 'Inward scan & shelve', 'Returns sorting task'] },
