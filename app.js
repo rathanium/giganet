@@ -484,13 +484,7 @@ function renderWallet() {
       <div class="ta ${t.amt > 0 ? 'plus' : ''}">${t.amt > 0 ? '+' : '−'}${inr(Math.abs(t.amt))}</div></div>`).join('')
     : `<div class="empty">Your earnings will appear here.</div>`;
 }
-$('#cashout').onclick = () => {
-  if (S.wallet < 1) return toast('Nothing to cash out yet');
-  const amt = S.wallet;
-  S.tx.push({ label: 'Cash out (demo)', amt: -amt, at: Date.now() });
-  S.cashedOut += amt; S.wallet = 0; save(); render();
-  toast(inr(amt) + ' cashed out (demo)');
-};
+
 
 // ---------- Profile ----------
 const sinceText = () => {
