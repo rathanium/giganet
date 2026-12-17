@@ -64,6 +64,7 @@
     <!-- HOME -->
     <section class="tab" data-tab="home">
       <button class="loc-strip" id="loc-strip"><span id="loc-txt">📍 Checking location…</span><span class="muted tiny">Service cities: Bengaluru · Mumbai · Hyderabad</span></button>
+      <div class="notif-banner hidden" id="notif-banner"><span id="nb-text"></span><button class="btn primary sm" id="nb-btn">Turn on</button></div>
       <div class="online-card" id="online-card">
         <div>
           <div class="oc-title" id="oc-title">Off shift</div>
@@ -167,6 +168,10 @@
           <button data-v="rush">Rush hour</button>
         </div>
         <div class="row-set">
+          <span>Receive gig offers</span>
+          <button class="toggle sm" id="offers-toggle"><span></span></button>
+        </div>
+        <div class="row-set">
           <span>Night-shift offers first</span>
           <button class="toggle sm" id="night-toggle"><span></span></button>
         </div>
@@ -177,6 +182,10 @@
         <div class="row-set">
           <span>Phone notifications</span>
           <button class="btn ghost sm" id="notif-btn">Enable</button>
+        </div>
+        <div class="row-set">
+          <span>Check notifications work</span>
+          <button class="btn ghost sm" id="test-notif">Send test</button>
         </div>
         <p class="tiny muted" id="notif-help">Offers arrive at random times, about 2.5× more often from 9 PM to 4 AM. They show as phone notifications while the app is open or in the background.</p>
         <div class="row-set">

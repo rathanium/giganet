@@ -62,7 +62,7 @@ const KEY = 'd2w-state-v1';
 const blankProfile = () => ({ fullName: '', since: '', phone: '', area: '', kyc: { aadhaar: false, pan: false, dl: false }, rating: 4.8, work: 'Night', base: { accepted: 0, completed: 0, ongoing: 0, hours: 0 } });
 const defaults = () => ({
   onboarded: false, name: '', skills: [], online: false, sound: true, freq: 'normal', goal: 1500,
-  theme: 'auto', nightFirst: true, locMode: 'gps', loc: null, city: 'Bengaluru', gigFilter: 'all', seen: {}, shiftIn: null, shifts: [],
+  theme: 'auto', nightFirst: true, locMode: 'gps', loc: null, city: 'Bengaluru', gigFilter: 'all', offersOn: true, seen: {}, shiftIn: null, shifts: [],
   wallet: 0, cashedOut: 0, lifetime: 0, rating: 4.8, ratings: 0, hoursDone: 0,
   accepted: 0, declined: 0, since: Date.now(), profile: blankProfile(),
   tx: [], jobs: [], feed: [], inbox: [], seq: 1,
@@ -74,6 +74,7 @@ S.profile = Object.assign(blankProfile(), S.profile || {});
 S.feed = (S.feed || []).filter(g => g.city); S.inbox = (S.inbox || []).filter(g => g.city);
 S.skills = (S.skills || []).filter(k => k in SKILLS);
 if (!S.seen || typeof S.seen !== 'object') S.seen = {};
+if (typeof S.offersOn !== 'boolean') S.offersOn = true;
 S.feed = S.feed.filter(g => !g.partner || PARTNERS.some(p => p.name === g.partner)); S.inbox = S.inbox.filter(g => !g.partner || PARTNERS.some(p => p.name === g.partner));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
@@ -329,12 +330,12 @@ function startShift() {
   S.shiftIn = Date.now(); S.online = true; save(); render();
   toast('Shift started at ' + clock(S.shiftIn) + ' · offers incoming');
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(updateNotifBtn).catch(() => {});
-  locate(true); scheduleOffer(true);
+  locate(true);
 }
 function endShift() {
   if (S.shiftIn) S.shifts.push({ in: S.shiftIn, out: Date.now() });
   const len = S.shiftIn ? Date.now() - S.shiftIn : 0;
-  S.shiftIn = null; S.online = false; S.shifts = S.shifts.slice(-300); save(); clearTimeout(offerTimer); render();
+  S.shiftIn = null; S.online = false; S.shifts = S.shifts.slice(-300); save(); render();
   toast('Shift ended · ' + hm(len) + ' logged');
 }
 setInterval(() => {
@@ -363,8 +364,8 @@ function render() {
   $('#tb-avatar').textContent = initial; $('#p-avatar').textContent = initial;
   const h = new Date().getHours();
   $('#tb-hello').textContent = (h < 5 ? 'Night shift, ' : h < 12 ? 'Good morning, ' : h < 17 ? 'Good afternoon, ' : h < 21 ? 'Good evening, ' : 'Night shift, ') + firstName();
-  $('#tb-dot').classList.toggle('live', S.online);
-  $('#tb-status').textContent = S.online ? 'On shift · ' + S.city : 'Off shift';
+  $('#tb-dot').classList.toggle('live', S.offersOn);
+  $('#tb-status').textContent = (S.shiftIn ? 'On shift' : 'Off shift') + ' · ' + (S.offersOn ? 'offers on' : 'offers paused');
   const bb = $('#bell-badge'); bb.textContent = S.inbox.length; bb.classList.toggle('hidden', !S.inbox.length);
   const openJobs = S.jobs.filter(j => j.status !== 'paid');
   const jb = $('#jobs-badge'); jb.textContent = openJobs.length; jb.classList.toggle('hidden', !openJobs.length);
@@ -376,7 +377,11 @@ function render() {
     $('#shift-btn').textContent = on ? 'End shift' : 'Start shift';
     $('#shift-btn').classList.toggle('end', on);
     $('#oc-title').textContent = on ? 'On shift since ' + clock(S.shiftIn) : 'Off shift';
-    $('#oc-sub').textContent = on ? 'Offers for ' + S.city + ' · ' + filterLabel() : 'Today: ' + hm(shiftMs(startOfDay())) + ' worked · start a shift to get offers';
+    $('#oc-sub').textContent = (on ? 'Logging your hours' : 'Today: ' + hm(shiftMs(startOfDay())) + ' worked') + ' · offers ' + (S.offersOn ? 'on for ' + S.city + ', ' + filterLabel() : 'paused');
+    const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+    $('#notif-banner').classList.toggle('hidden', perm === 'granted');
+    $('#nb-text').textContent = perm === 'denied' ? 'Phone notifications are blocked. Allow them for D2W in your phone settings.' : perm === 'unsupported' ? 'This browser can\'t show phone notifications. On iPhone, open D2W from the Home Screen icon.' : 'Turn on phone notifications so offers pop up on your phone.';
+    $('#nb-btn').classList.toggle('hidden', perm !== 'default');
     $('#shift-clock').classList.toggle('hidden', !on);
     if (on) $('#shift-clock').textContent = hms(Date.now() - S.shiftIn);
     $('#h-balance').textContent = inr(S.wallet);
@@ -512,6 +517,7 @@ function renderProfile() {
   $$('#theme-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.theme));
   $('#sound-toggle').classList.toggle('on', S.sound);
   $('#night-toggle').classList.toggle('on', S.nightFirst);
+  $('#offers-toggle').classList.toggle('on', S.offersOn);
   $('#goal-sel').value = String(S.goal);
   $('#loc-sel').value = S.locMode;
   updateNotifBtn();
@@ -528,6 +534,19 @@ $('#p-skills').onclick = e => {
 $('#freq-seg').onclick = e => { const b = e.target.closest('button'); if (b) { S.freq = b.dataset.v; save(); renderProfile(); scheduleOffer(true); toast('Offer frequency: ' + b.textContent); } };
 $('#theme-seg').onclick = e => { const b = e.target.closest('button'); if (b) { S.theme = b.dataset.v; save(); applyTheme(); renderProfile(); } };
 $('#sound-toggle').onclick = () => { S.sound = !S.sound; save(); renderProfile(); };
+$('#offers-toggle').onclick = () => { S.offersOn = !S.offersOn; save(); renderProfile(); render(); if (S.offersOn) scheduleOffer(true); else clearTimeout(offerTimer); toast(S.offersOn ? 'Offers on' : 'Offers paused'); };
+async function askNotif() {
+  try { await Notification.requestPermission(); } catch {}
+  updateNotifBtn(); render();
+  if (Notification.permission === 'granted') { toast('Phone notifications on'); testNotify(); }
+}
+async function testNotify() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return toast('Turn on phone notifications first');
+  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification('D2W test notification ✅', { body: 'Gig offers will look like this.', icon: 'icons/icon-192.png', tag: 'd2w-test' }); }
+  catch { try { new Notification('D2W test notification ✅', { body: 'Gig offers will look like this.' }); } catch { toast("Couldn't show a notification"); } }
+}
+$('#test-notif').onclick = testNotify;
+$('#nb-btn').onclick = askNotif;
 $('#night-toggle').onclick = () => { S.nightFirst = !S.nightFirst; save(); renderProfile(); };
 $('#goal-sel').onchange = e => { S.goal = +e.target.value; save(); };
 $('#loc-sel').onchange = e => { S.locMode = e.target.value; S.loc = null; save(); locate(true).then(L => toast('Location: ' + (L.city || 'GPS'))); };
@@ -596,11 +615,7 @@ function updateNotifBtn() {
   b.disabled = Notification.permission !== 'default';
   if (Notification.permission === 'denied') $('#notif-help').textContent = 'Notifications are blocked. Allow them in your phone settings for this app.';
 }
-$('#notif-btn').onclick = async () => {
-  try { await Notification.requestPermission(); } catch {}
-  updateNotifBtn();
-  if (Notification.permission === 'granted') toast('Phone notifications on');
-};
+$('#notif-btn').onclick = () => askNotif();
 
 // ---------- Offers ----------
 let offerTimer = null, offerTick = null, current = null, offerLeft = 0;
@@ -616,15 +631,15 @@ function nextGap(a, b) {
 }
 function scheduleOffer(reset) {
   clearTimeout(offerTimer);
-  if (!S.online || !S.shiftIn) return;
+  if (!S.offersOn) return;
   const [a, b] = FREQ[S.freq] || FREQ.normal;
   offerTimer = setTimeout(fireOffer, (reset ? rnd(2, 6) : nextGap(a, b)) * 1000);
 }
 function fireOffer() {
-  if (!S.online) return;
+  if (!S.offersOn) return;
   if (current) {
     const g = makeGig(); S.inbox.unshift(g); S.inbox = S.inbox.slice(0, 25); save(); render();
-    if (document.hidden) systemNotify(g); else { chime('offer'); toast('New offer waiting in 🔔 · ' + inr(g.pay)); }
+    systemNotify(g); if (!document.hidden) { chime('offer'); toast('New offer waiting in 🔔 · ' + inr(g.pay)); }
     scheduleOffer(); return;
   }
   showOffer(makeGig());
@@ -638,7 +653,7 @@ function showOffer(g) {
   $('#offer .pill.hot').textContent = g.night ? '🌙 Night gig offer' : 'New gig offer';
   updateRing();
   chime('offer');
-  if (document.hidden) systemNotify(g);
+  systemNotify(g);
   clearInterval(offerTick);
   offerTick = setInterval(() => { offerLeft--; updateRing(); if (offerLeft <= 0) closeOffer('timeout'); }, 1000);
 }
@@ -780,8 +795,7 @@ function boot() {
     if (S.feed.length < 4) { for (let i = 0; i < 6; i++) S.feed.push(makeGig()); save(); render(); }
   });
   go('home');
-  if (S.online && !S.shiftIn) { S.online = false; save(); }
-  if (S.shiftIn) scheduleOffer(true);
+  scheduleOffer(true);
   const q = new URLSearchParams(location.search);
   if (q.get('gig')) { handleNotifAction(q.get('act') || 'accept', q.get('gig')); history.replaceState(null, '', location.pathname); }
 }
