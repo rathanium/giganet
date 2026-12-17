@@ -44,12 +44,16 @@
         <div class="status-line"><span class="dot" id="tb-dot"></span><span id="tb-status">Offline</span></div>
       </div>
     </div>
-    <button class="icon-btn" id="bell" aria-label="Offers inbox">🔔<span class="badge hidden" id="bell-badge">0</span></button>
+    <div class="tb-actions">
+      <button class="icon-btn" id="theme-btn" aria-label="Switch day or night mode">🌙</button>
+      <button class="icon-btn" id="bell" aria-label="Offers inbox">🔔<span class="badge hidden" id="bell-badge">0</span></button>
+    </div>
   </header>
 
   <main id="main" class="hidden">
     <!-- HOME -->
     <section class="tab" data-tab="home">
+      <button class="loc-strip" id="loc-strip"><span id="loc-txt">📍 Checking location…</span><span class="muted tiny">Service cities: Bengaluru · Mumbai · Hyderabad</span></button>
       <div class="online-card" id="online-card">
         <div>
           <div class="oc-title" id="oc-title">You're offline</div>
@@ -121,27 +125,40 @@
     <section class="tab hidden" data-tab="profile">
       <div class="profile-head">
         <div class="avatar xl" id="p-avatar">R</div>
-        <div>
-          <input class="name-input" id="p-name" maxlength="24">
-          <div class="muted" id="p-meta">Member since today</div>
+        <div class="ph-main">
+          <div class="p-name" id="p-name">–</div>
+          <div class="muted tiny" id="p-meta"></div>
+          <div class="kyc" id="p-kyc"></div>
         </div>
+        <button class="btn ghost sm" id="edit-profile">Edit</button>
       </div>
-      <div class="stats3">
-        <div><span class="muted">Accepted</span><b id="p-acc">0</b></div>
-        <div><span class="muted">Declined</span><b id="p-dec">0</b></div>
-        <div><span class="muted">Accept rate</span><b id="p-rate">–</b></div>
-      </div>
+      <div class="card info-rows" id="p-info"></div>
+      <div class="sec-head"><h2>D2W stats</h2></div>
+      <div class="stats-grid" id="p-stats"></div>
       <div class="card">
         <h3>My skills</h3>
         <p class="muted tiny">Offers are matched to these.</p>
         <div id="p-skills" class="chips"></div>
       </div>
       <div class="card">
-        <h3>Offer frequency</h3>
+        <h3>Appearance</h3>
+        <div class="seg" id="theme-seg">
+          <button data-v="auto">Auto</button>
+          <button data-v="day">☀️ Day</button>
+          <button data-v="night">🌙 Night</button>
+        </div>
+        <p class="tiny muted">Auto switches to Night mode from 7 PM to 6 AM.</p>
+      </div>
+      <div class="card">
+        <h3>Offers</h3>
         <div class="seg" id="freq-seg">
           <button data-v="chill">Chill</button>
           <button data-v="normal">Normal</button>
           <button data-v="rush">Rush hour</button>
+        </div>
+        <div class="row-set">
+          <span>Night-shift offers first</span>
+          <button class="toggle sm" id="night-toggle"><span></span></button>
         </div>
         <div class="row-set">
           <span>Sound & vibration</span>
@@ -159,8 +176,22 @@
           </select>
         </div>
       </div>
+      <div class="card">
+        <h3>Location</h3>
+        <p class="tiny muted">D2W runs in Bengaluru, Mumbai and Hyderabad. Gigs can only be accepted inside those cities.</p>
+        <div class="row-set">
+          <span>Location source</span>
+          <select id="loc-sel">
+            <option value="gps">Phone GPS</option>
+            <option value="Bengaluru">Test: Bengaluru</option>
+            <option value="Mumbai">Test: Mumbai</option>
+            <option value="Hyderabad">Test: Hyderabad</option>
+            <option value="Mysuru">Test: Mysuru</option>
+          </select>
+        </div>
+      </div>
       <button class="btn danger" id="reset">Reset all data</button>
-      <p class="tiny muted center">D2W Gigs · personal prototype · data stays on this phone</p>
+      <p class="tiny muted center">D2W Gigs · personal prototype · profile and data stay on this phone</p>
     </section>
   </main>
 
@@ -190,6 +221,50 @@
     <div class="drawer-panel">
       <div class="sec-head"><h2>Offers inbox</h2><button class="link" id="inbox-close">Close</button></div>
       <div id="inbox-list" class="list"></div>
+    </div>
+  </div>
+
+  <!-- Edit profile -->
+  <div id="editor" class="drawer hidden">
+    <form class="drawer-panel" id="pf-form">
+      <div class="sec-head"><h2>Edit profile</h2><button type="button" class="link" id="pf-close">Close</button></div>
+      <p class="tiny muted">Saved only on this phone. Nothing is uploaded.</p>
+      <label class="field"><span>Full name</span><input id="pf-name" maxlength="40"></label>
+      <label class="field"><span>Working since</span><input id="pf-since" type="month"></label>
+      <label class="field"><span>Phone</span><input id="pf-phone" type="tel" inputmode="tel" maxlength="15"></label>
+      <label class="field"><span>Area</span><input id="pf-area" maxlength="60" placeholder="e.g. Jayanagar - Bengaluru"></label>
+      <div class="field"><span>KYC verified</span>
+        <div class="chips" id="pf-kyc">
+          <button type="button" class="chip" data-k="aadhaar">Aadhaar</button>
+          <button type="button" class="chip" data-k="pan">PAN</button>
+          <button type="button" class="chip" data-k="dl">Driving licence</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Star rating</span><input id="pf-rating" type="number" step="0.1" min="1" max="5" inputmode="decimal"></label>
+        <label class="field"><span>Major worktime</span>
+          <select id="pf-work"><option>Night</option><option>Day</option><option>Evening</option><option>Flexible</option></select></label>
+        <label class="field"><span>Gigs accepted</span><input id="pf-acc" type="number" min="0" inputmode="numeric"></label>
+        <label class="field"><span>Gigs completed</span><input id="pf-done" type="number" min="0" inputmode="numeric"></label>
+        <label class="field"><span>Gigs ongoing</span><input id="pf-ong" type="number" min="0" inputmode="numeric"></label>
+        <label class="field"><span>Hours worked</span><input id="pf-hrs" type="number" min="0" inputmode="numeric"></label>
+      </div>
+      <p class="tiny muted">Stats here are your starting totals. Gigs you finish in the app are added on top.</p>
+      <details class="import"><summary>Paste a setup code</summary>
+        <textarea id="pf-code" rows="3" placeholder="Paste the code from your setup link"></textarea>
+        <button type="button" class="btn ghost sm" id="pf-import">Fill from code</button>
+      </details>
+      <button class="btn primary big" type="submit">Save profile</button>
+    </form>
+  </div>
+
+  <!-- Blocking alert -->
+  <div id="alert" class="drawer center-drawer hidden">
+    <div class="alert-card">
+      <div class="alert-ico" id="al-ico">📍</div>
+      <h2 id="al-title">Can't accept this gig</h2>
+      <p class="muted" id="al-body"></p>
+      <button class="btn primary" id="al-ok">OK</button>
     </div>
   </div>
 
