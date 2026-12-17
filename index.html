@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e1116">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="D2W Gigs">
+<title>D2W Gigs</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="desktop-note">D2W is built for phones. Open this link on your mobile and add it to your home screen.</div>
+
+<div id="app">
+  <!-- Onboarding -->
+  <section id="onboard" class="screen hidden">
+    <div class="ob-hero">
+      <div class="logo-badge">⚡</div>
+      <h1>Work today.<br>Get paid today.</h1>
+      <p class="muted">Pick the skills you have. We'll send daily-wage gigs that match.</p>
+    </div>
+    <label class="field">
+      <span>Your name</span>
+      <input id="ob-name" maxlength="24" placeholder="e.g. Ravi" autocomplete="off">
+    </label>
+    <div class="field"><span>Your skills <em class="muted">(pick at least one)</em></span>
+      <div id="ob-skills" class="chips"></div>
+    </div>
+    <button id="ob-go" class="btn primary big" disabled>Start earning</button>
+  </section>
+
+  <!-- Main shell -->
+  <header id="topbar" class="hidden">
+    <div class="who">
+      <div class="avatar" id="tb-avatar">R</div>
+      <div>
+        <div class="hello" id="tb-hello">Hi</div>
+        <div class="status-line"><span class="dot" id="tb-dot"></span><span id="tb-status">Offline</span></div>
+      </div>
+    </div>
+    <button class="icon-btn" id="bell" aria-label="Offers inbox">🔔<span class="badge hidden" id="bell-badge">0</span></button>
+  </header>
+
+  <main id="main" class="hidden">
+    <!-- HOME -->
+    <section class="tab" data-tab="home">
+      <div class="online-card" id="online-card">
+        <div>
+          <div class="oc-title" id="oc-title">You're offline</div>
+          <div class="oc-sub" id="oc-sub">Go online to start receiving gig offers</div>
+        </div>
+        <button class="toggle" id="online-toggle" aria-label="Go online"><span></span></button>
+      </div>
+
+      <div class="wallet-card">
+        <div class="wc-label">Wallet balance</div>
+        <div class="wc-amount" id="h-balance">₹0</div>
+        <div class="wc-row">
+          <div><span class="muted">Today</span><b id="h-today">₹0</b></div>
+          <div><span class="muted">Jobs done</span><b id="h-done">0</b></div>
+          <div><span class="muted">Rating</span><b id="h-rating">4.8★</b></div>
+        </div>
+      </div>
+
+      <div class="goal">
+        <div class="goal-top"><span>Daily goal</span><span id="h-goal-txt">₹0 / ₹1,500</span></div>
+        <div class="bar"><div id="h-goal-bar"></div></div>
+      </div>
+
+      <div class="sec-head"><h2>Active now</h2><button class="link" data-goto="jobs">See all</button></div>
+      <div id="h-active" class="list"></div>
+
+      <div class="sec-head"><h2>Top matches for you</h2><button class="link" data-goto="gigs">See all</button></div>
+      <div id="h-matches" class="list"></div>
+    </section>
+
+    <!-- GIGS -->
+    <section class="tab hidden" data-tab="gigs">
+      <div class="sec-head"><h2>Gigs near you</h2><button class="link" id="refresh-gigs">↻ Refresh</button></div>
+      <div class="chips scroll" id="gig-filter"></div>
+      <div id="gig-list" class="list"></div>
+    </section>
+
+    <!-- JOBS -->
+    <section class="tab hidden" data-tab="jobs">
+      <div class="seg" id="jobs-seg">
+        <button class="on" data-f="open">Upcoming & active</button>
+        <button data-f="done">Completed</button>
+      </div>
+      <div id="jobs-list" class="list"></div>
+    </section>
+
+    <!-- WALLET -->
+    <section class="tab hidden" data-tab="wallet">
+      <div class="wallet-card tall">
+        <div class="wc-label">Available to cash out</div>
+        <div class="wc-amount" id="w-balance">₹0</div>
+        <button class="btn dark" id="cashout">Cash out</button>
+        <div class="tiny muted">Demo wallet: no real money moves.</div>
+      </div>
+      <div class="stats3">
+        <div><span class="muted">This week</span><b id="w-week">₹0</b></div>
+        <div><span class="muted">Lifetime</span><b id="w-life">₹0</b></div>
+        <div><span class="muted">Cashed out</span><b id="w-out">₹0</b></div>
+      </div>
+      <div class="card">
+        <div class="sec-head small"><h3>Last 7 days</h3></div>
+        <div class="chart" id="w-chart"></div>
+      </div>
+      <div class="sec-head"><h2>Transactions</h2></div>
+      <div id="w-tx" class="list"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="tab hidden" data-tab="profile">
+      <div class="profile-head">
+        <div class="avatar xl" id="p-avatar">R</div>
+        <div>
+          <input class="name-input" id="p-name" maxlength="24">
+          <div class="muted" id="p-meta">Member since today</div>
+        </div>
+      </div>
+      <div class="stats3">
+        <div><span class="muted">Accepted</span><b id="p-acc">0</b></div>
+        <div><span class="muted">Declined</span><b id="p-dec">0</b></div>
+        <div><span class="muted">Accept rate</span><b id="p-rate">–</b></div>
+      </div>
+      <div class="card">
+        <h3>My skills</h3>
+        <p class="muted tiny">Offers are matched to these.</p>
+        <div id="p-skills" class="chips"></div>
+      </div>
+      <div class="card">
+        <h3>Offer frequency</h3>
+        <div class="seg" id="freq-seg">
+          <button data-v="chill">Chill</button>
+          <button data-v="normal">Normal</button>
+          <button data-v="rush">Rush hour</button>
+        </div>
+        <div class="row-set">
+          <span>Sound & vibration</span>
+          <button class="toggle sm" id="sound-toggle"><span></span></button>
+        </div>
+        <div class="row-set">
+          <span>Phone notifications</span>
+          <button class="btn ghost sm" id="notif-btn">Enable</button>
+        </div>
+        <p class="tiny muted" id="notif-help">Offers show as phone notifications while the app is open or in the background.</p>
+        <div class="row-set">
+          <span>Daily goal</span>
+          <select id="goal-sel">
+            <option>800</option><option>1000</option><option>1500</option><option>2000</option><option>3000</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn danger" id="reset">Reset all data</button>
+      <p class="tiny muted center">D2W Gigs · personal prototype · data stays on this phone</p>
+    </section>
+  </main>
+
+  <nav id="tabbar" class="hidden">
+    <button data-goto="home" class="on"><i>⌂</i><span>Home</span></button>
+    <button data-goto="gigs"><i>◎</i><span>Gigs</span></button>
+    <button data-goto="jobs"><i>▤</i><span>My jobs</span><em class="badge hidden" id="jobs-badge">0</em></button>
+    <button data-goto="wallet"><i>₹</i><span>Wallet</span></button>
+    <button data-goto="profile"><i>☺</i><span>Profile</span></button>
+  </nav>
+
+  <!-- Incoming offer sheet -->
+  <div id="offer" class="offer hidden" role="dialog" aria-live="assertive">
+    <div class="offer-top">
+      <span class="pill hot">New gig offer</span>
+      <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="ring-bg"/><circle cx="18" cy="18" r="15.5" class="ring-fg" id="offer-ring"/><text x="18" y="22" id="offer-count">20</text></svg>
+    </div>
+    <div id="offer-body"></div>
+    <div class="offer-actions">
+      <button class="btn ghost" id="offer-decline">Decline</button>
+      <button class="btn primary" id="offer-accept">Accept</button>
+    </div>
+  </div>
+
+  <!-- Inbox drawer -->
+  <div id="inbox" class="drawer hidden">
+    <div class="drawer-panel">
+      <div class="sec-head"><h2>Offers inbox</h2><button class="link" id="inbox-close">Close</button></div>
+      <div id="inbox-list" class="list"></div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
