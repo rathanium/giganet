@@ -4,7 +4,7 @@
 
 // ---------- Catalogue ----------
 const SKILLS = {
-  delivery:    { label: 'Delivery',    ico: '🛵', pay: [300, 800],  hrs: [3, 6], jobs: ['Parcel run (12 drops)', 'Medicine delivery shift', 'Office docs courier'] },
+  delivery:    { label: 'Delivery',    ico: '🛵', pay: [300, 800],  hrs: [3, 6], jobs: ['Parcel run (12 drops)', 'Medicine delivery shift', 'Office docs courier', 'Bakery order drops', 'Pharmacy route (8 drops)'] },
   driving:     { label: 'Driving',     ico: '🚗', pay: [700, 1600], hrs: [4, 9], jobs: ['Day driver (owner car)', 'Airport drop & pickup', 'Wedding car driver', 'Tempo driver – shifting'] },
   electrician: { label: 'Electrician', ico: '💡', pay: [450, 1200], hrs: [2, 5], jobs: ['Fan & light fitting', 'Switchboard repair', 'Inverter wiring', 'MCB replacement', 'Decor lights setup'] },
   plumbing:    { label: 'Plumbing',    ico: '🔧', pay: [400, 1100], hrs: [1, 4], jobs: ['Leaking tap fix', 'Bathroom fitting', 'Tank cleaning', 'Geyser installation'] },
@@ -15,7 +15,8 @@ const SKILLS = {
   socialmedia: { label: 'Social media marketing', ico: '📣', pay: [800, 2500], hrs: [3, 6], jobs: ['Instagram reels for café', 'Shop page setup & posts', 'Ad campaign setup', 'Festival offer creatives'] },
   photography: { label: 'Photography', ico: '📷', pay: [1200, 4000], hrs: [3, 7], jobs: ['Product shoot (40 items)', 'Birthday event shoot', 'Restaurant menu photos', 'Property listing photos'] },
   databackup:  { label: 'Data backup', ico: '💾', pay: [500, 1500], hrs: [2, 5], jobs: ['Office NAS backup setup', 'Phone & laptop backup', 'Cloud backup migration', 'Disk recovery attempt'] },
-  packing:     { label: 'Packing & unpacking', ico: '📦', pay: [400, 1000], hrs: [3, 7], jobs: ['House shifting – packing', 'Unpacking & arranging', 'Warehouse unloading', 'Office move packing'] },
+  packing:     { label: 'Packing & unpacking', ico: '📦', pay: [400, 1000], hrs: [3, 7], jobs: ['House shifting – packing', 'Unpacking & arranging', 'Office move packing', 'Kitchen items packing', 'E-commerce returns packing', 'Showroom unpacking'] },
+  loading:     { label: 'Loading & unloading', ico: '🚚', pay: [500, 1400], hrs: [3, 7], jobs: ['Truck unloading (1 truck)', 'Warehouse loading shift', 'Cement bag unloading', 'Furniture loading – shifting', 'Godown stock unloading', 'Container destuffing helper'] },
   graphic:     { label: 'Graphic work', ico: '🖌️', pay: [800, 2500], hrs: [2, 6], jobs: ['Logo & visiting card', 'Menu card design', 'Banner & flex design', 'Wedding invite design'] },
   dataentry:   { label: 'Data entry',  ico: '⌨️', pay: [400, 900],  hrs: [3, 6], jobs: ['Invoice typing (200 rows)', 'Shop inventory entry', 'Survey form digitising'] },
   acrepair:    { label: 'AC & appliance', ico: '❄️', pay: [500, 1500], hrs: [1, 4], jobs: ['AC servicing (2 units)', 'Washing machine repair', 'Fridge gas refill'] },
@@ -29,17 +30,18 @@ const SKILLS = {
   gardening:   { label: 'Gardening',   ico: '🌿', pay: [350, 850],  hrs: [2, 5], jobs: ['Lawn mowing', 'Terrace garden setup', 'Society garden upkeep'] },
   tailoring:   { label: 'Tailoring',   ico: '🧵', pay: [350, 900],  hrs: [2, 6], jobs: ['Blouse alterations batch', 'Curtain stitching', 'Boutique helper'] },
 };
-// Delivery gigs run on partner platforms (text labels only).
+// Proxy delivery: one short order at a time, paid ₹30–60 per order (text labels only, no logos).
 const PARTNERS = [
-  { name: 'Zomato proxy',  jobs: ['Food delivery shift', 'Dinner rush deliveries', 'Late-night food orders'] },
-  { name: 'Swiggy proxy',  jobs: ['Food delivery shift', 'Instamart batch drops', 'Late-night food orders'] },
-  { name: 'Blinkit proxy', jobs: ['10-minute grocery runs', 'Dark store picking + drops', 'Late-night essentials runs'] },
+  { name: 'Blinkit proxy',   jobs: ['Grocery order drop', '10-min essentials drop', 'Fruits & veg order drop', 'Dairy & bread order drop', 'Late-night snacks drop'] },
+  { name: 'Zepto proxy',     jobs: ['Quick grocery drop', 'Snacks & beverages drop', 'Household items drop', 'Baby care order drop', 'Late-night essentials drop'] },
+  { name: 'Warehouse proxy', jobs: ['Dark store order picking', 'Order packing batch', 'Rack restock task', 'Inward scan & shelve', 'Returns sorting task'] },
 ];
+const PROXY_PAY = [30, 60];
 const NO_NIGHT = ['gardening', 'painting', 'masonry', 'tailoring'];
 
 // Service cities and the localities offers come from
 const CITIES = {
-  Bengaluru: { lat: 12.9716, lon: 77.5946, areas: ['Banashankari', 'Jayanagar', 'JP Nagar', 'Basavanagudi', 'Koramangala', 'HSR Layout', 'BTM Layout', 'Indiranagar', 'Whitefield', 'Electronic City', 'Marathahalli', 'Rajajinagar', 'Malleshwaram', 'Hebbal'] },
+  Bengaluru: { lat: 12.9716, lon: 77.5946, areas: ['Banashankari 2nd Stage', 'Banashankari 3rd Stage', 'Jayanagar 4th Block', 'Jayanagar 9th Block', 'JP Nagar 6th Phase', 'Basavanagudi', 'Padmanabhanagar', 'Kumaraswamy Layout', 'Uttarahalli', 'Kathriguppe', 'Girinagar', 'Hosakerehalli', 'Koramangala 5th Block', 'HSR Layout Sector 2', 'BTM Layout 2nd Stage', 'Bannerghatta Road', 'Indiranagar', 'Domlur', 'Whitefield', 'Brookefield', 'Marathahalli', 'Bellandur', 'Sarjapur Road', 'Electronic City Phase 1', 'Bommanahalli', 'Rajajinagar', 'Vijayanagar', 'Malleshwaram', 'Yeshwanthpur', 'Peenya Industrial Area', 'Hebbal', 'RT Nagar', 'Yelahanka New Town', 'Kalyan Nagar', 'HBR Layout', 'KR Puram', 'Ulsoor', 'Shivajinagar', 'Chickpet', 'KR Market', 'Majestic', 'Basaveshwaranagar', 'Nagarbhavi', 'RR Nagar', 'Kengeri'] },
   Mumbai:    { lat: 19.0760, lon: 72.8777, areas: ['Andheri East', 'Bandra West', 'Powai', 'Dadar', 'Lower Parel', 'Goregaon', 'Malad', 'Borivali', 'Kurla', 'Chembur', 'Colaba', 'Vile Parle'] },
   Hyderabad: { lat: 17.3850, lon: 78.4867, areas: ['Gachibowli', 'HITEC City', 'Madhapur', 'Kondapur', 'Banjara Hills', 'Jubilee Hills', 'Ameerpet', 'Begumpet', 'Kukatpally', 'Secunderabad', 'Miyapur'] },
 };
@@ -58,7 +60,7 @@ const KEY = 'd2w-state-v1';
 const blankProfile = () => ({ fullName: '', since: '', phone: '', area: '', kyc: { aadhaar: false, pan: false, dl: false }, rating: 4.8, work: 'Night', base: { accepted: 0, completed: 0, ongoing: 0, hours: 0 } });
 const defaults = () => ({
   onboarded: false, name: '', skills: [], online: false, sound: true, freq: 'normal', goal: 1500,
-  theme: 'auto', nightFirst: true, locMode: 'gps', loc: null,
+  theme: 'auto', nightFirst: true, locMode: 'gps', loc: null, city: 'Bengaluru', gigFilter: 'all', seen: {}, shiftIn: null, shifts: [],
   wallet: 0, cashedOut: 0, lifetime: 0, rating: 4.8, ratings: 0, hoursDone: 0,
   accepted: 0, declined: 0, since: Date.now(), profile: blankProfile(),
   tx: [], jobs: [], feed: [], inbox: [], seq: 1,
@@ -68,6 +70,9 @@ try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}'
 S.profile = Object.assign(blankProfile(), S.profile || {});
 // older saved gigs have no city: drop them so every gig has a place and time
 S.feed = (S.feed || []).filter(g => g.city); S.inbox = (S.inbox || []).filter(g => g.city);
+S.skills = (S.skills || []).filter(k => k in SKILLS);
+if (!S.seen || typeof S.seen !== 'object') S.seen = {};
+S.feed = S.feed.filter(g => !g.partner || PARTNERS.some(p => p.name === g.partner)); S.inbox = S.inbox.filter(g => !g.partner || PARTNERS.some(p => p.name === g.partner));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 // ---------- Helpers ----------
@@ -129,14 +134,14 @@ function renderLoc() {
 $('#loc-strip').onclick = () => { $('#loc-txt').textContent = '📍 Checking location…'; locate(true); };
 // Keep the feed to gigs in the city you're in
 function syncFeed() {
-  if (!S.onboarded || !S.loc || !S.loc.inService) return;
+  if (!S.onboarded) return;
   const before = S.feed.length;
-  S.feed = S.feed.filter(g => g.city === S.loc.city);
+  S.feed = S.feed.filter(g => g.city === S.city);
   while (S.feed.length < 6) S.feed.push(makeGig());
   if (S.feed.length !== before) save();
   if (!$('#main').classList.contains('hidden')) render();
 }
-const gigCityNow = () => (S.loc && S.loc.inService) ? S.loc.city : pick(SERVICE);
+const gigCityNow = () => S.city || 'Bengaluru';
 
 // ---------- Gigs ----------
 function nightStart() {
@@ -146,44 +151,74 @@ function nightStart() {
   const d = new Date(now); d.setHours(21, pick([0, 15, 30, 45, 60, 90, 120, 150]), 0, 0);
   return d.getTime();
 }
-function makeGig(skillKey, forceNight) {
-  const keys = S.skills.length ? S.skills : Object.keys(SKILLS);
-  const k = skillKey || pick(keys);
-  const sk = SKILLS[k];
-  const nightBias = S.nightFirst ? (isNightNow() ? 0.7 : 0.5) : 0.25;
-  const night = !NO_NIGHT.includes(k) && (forceNight || Math.random() < nightBias);
-  let title = pick(sk.jobs), partner = null;
-  if (k === 'delivery' && Math.random() < 0.8) { const p = pick(PARTNERS); partner = p.name; title = pick(p.jobs); }
-  let hrs = ri(sk.hrs[0], sk.hrs[1]);
-  let pay = rnd(sk.pay[0], sk.pay[1]);
-  let startAt;
-  const tags = [];
-  if (night) {
-    startAt = nightStart();
-    const s = new Date(startAt), end4 = new Date(s); end4.setHours(4, 0, 0, 0); if (end4 <= s) end4.setDate(end4.getDate() + 1);
-    const maxHrs = Math.max(2, Math.floor((end4 - s) / 3600000));
-    hrs = Math.min(Math.max(hrs, 3), maxHrs);
-    const mult = rnd(1.4, 1.8);
-    pay = pay * mult * (hrs / ((sk.hrs[0] + sk.hrs[1]) / 2)) ** 0.5;
-    tags.push(['night', '🌙 Night +' + Math.round((mult - 1) * 100) + '%']);
-  } else {
-    startAt = Date.now() + pick([0, 0, 15, 30, 45, 60, 90, 120]) * 60000;
+// Every gig is a unique (job, area) combination; seen ones aren't offered again until all are used.
+function combos(city, f) {
+  const out = [];
+  const skills = S.skills.length ? S.skills : Object.keys(SKILLS);
+  const partnerF = PARTNERS.find(p => p.name === f);
+  for (const k of skills) {
+    if (SKILLS[f] && k !== f) continue;
+    if (partnerF && k !== 'delivery') continue;
+    if (f === 'night' && NO_NIGHT.includes(k)) continue;
+    const lists = k === 'delivery' ? [[null, SKILLS.delivery.jobs], ...PARTNERS.map(p => [p.name, p.jobs])] : [[null, SKILLS[k].jobs]];
+    for (const [partner, jobs] of lists) {
+      if (partnerF && partner !== f) continue;
+      jobs.forEach(t => CITIES[city].areas.forEach(a => out.push({ k, partner, title: t, area: a, key: city + '|' + k + '|' + (partner || '') + '|' + t + '|' + a })));
+    }
   }
-  pay = Math.round(pay / 10) * 10;
-  const roll = Math.random();
-  if (roll < 0.15) { pay = Math.round(pay * 1.3 / 10) * 10; tags.push(['surge', 'Surge 1.3×']); }
-  else if (roll < 0.32) tags.push(['hot', 'Urgent']);
-  if (Math.random() < 0.22) tags.push(['blue', 'Tip likely']);
-  if (Math.random() < 0.18) tags.push(['blue', 'Repeat client']);
+  return out;
+}
+function freshCount(f) { return combos(gigCityNow(), f).filter(c => !S.seen[c.key]).length; }
+function makeGig(filter, _night) {
+  const f = filter || S.gigFilter || 'all';
   const city = gigCityNow();
+  let all = combos(city, f);
+  if (!all.length) all = combos(city, 'all');
+  let fresh = all.filter(c => !S.seen[c.key]);
+  if (!fresh.length) { all.forEach(c => delete S.seen[c.key]); fresh = all; }
+  const c = pick(fresh); S.seen[c.key] = 1;
+  const k = c.k, sk = SKILLS[k], partner = c.partner;
+  const nightBias = f === 'night' ? 1 : S.nightFirst ? (isNightNow() ? 0.7 : 0.5) : 0.25;
+  const hNow = new Date().getHours();
+  // proxy orders start right away, so they only count as night work between 9 PM and 4 AM
+  const night = partner ? (hNow >= 21 || hNow < 4) : !NO_NIGHT.includes(k) && Math.random() < nightBias;
+  const tags = [];
+  let hrs, pay, startAt;
+  if (partner) {
+    hrs = pick([15, 20, 25, 30, 35, 40, 45]) / 60;
+    pay = night ? ri(42, PROXY_PAY[1]) : ri(PROXY_PAY[0], PROXY_PAY[1]);
+    startAt = Date.now();
+    if (night) tags.push(['night', '🌙 Night rate']);
+    tags.push(['blue', 'Per order']);
+  } else {
+    hrs = ri(sk.hrs[0], sk.hrs[1]);
+    pay = rnd(sk.pay[0], sk.pay[1]);
+    if (night) {
+      startAt = nightStart();
+      const s0 = new Date(startAt), end4 = new Date(s0); end4.setHours(4, 0, 0, 0); if (end4 <= s0) end4.setDate(end4.getDate() + 1);
+      const maxHrs = Math.max(2, Math.floor((end4 - s0) / 3600000));
+      hrs = Math.min(Math.max(hrs, 3), maxHrs);
+      const mult = rnd(1.4, 1.8);
+      pay = pay * mult * (hrs / ((sk.hrs[0] + sk.hrs[1]) / 2)) ** 0.5;
+      tags.push(['night', '🌙 Night +' + Math.round((mult - 1) * 100) + '%']);
+    } else startAt = Date.now() + pick([0, 0, 15, 30, 45, 60, 90, 120]) * 60000;
+    pay = Math.round(pay / 10) * 10;
+    if (k === 'loading') pay = Math.max(pay, 500);
+    const roll = Math.random();
+    if (roll < 0.15) { pay = Math.round(pay * 1.3 / 10) * 10; tags.push(['surge', 'Surge 1.3×']); }
+    else if (roll < 0.32) tags.push(['hot', 'Urgent']);
+    if (Math.random() < 0.22) tags.push(['blue', 'Tip likely']);
+    if (Math.random() < 0.18) tags.push(['blue', 'Repeat client']);
+  }
   return {
     id: 'g' + (S.seq++) + '-' + Date.now().toString(36),
-    skill: k, title, ico: sk.ico, pay, hrs, night, partner, startAt,
-    city, area: pick(CITIES[city].areas), dist: +rnd(0.4, 7.5).toFixed(1),
+    skill: k, title: c.title, ico: sk.ico, pay, hrs, night, partner, startAt,
+    city, area: c.area, dist: +rnd(0.3, partner ? 3.5 : 7.5).toFixed(1),
     client: partner ? partner.replace(' proxy', '') + ' partner app' : pick(CLIENTS),
     tags, created: Date.now(),
   };
 }
+const dur = g => g.hrs < 1 ? Math.round(g.hrs * 60) + ' min' : g.hrs + ' hr' + (g.hrs > 1 ? 's' : '');
 const slot = g => {
   const soon = g.startAt - Date.now() < 5 * 60000;
   const end = g.startAt + g.hrs * 3600000;
@@ -199,10 +234,10 @@ function gigCard(g, mode) {
       <div class="gig-main">
         <div class="gig-title">${esc(g.title)}</div>
         <div class="gig-sub">${esc(sk.label)} · ${esc(g.area)}, ${esc(g.city)} · ${g.dist} km</div>
-        <div class="gig-sub">${esc(g.client)} · ${g.hrs} hr${g.hrs > 1 ? 's' : ''}</div>
+        <div class="gig-sub">${esc(g.client)} · ${dur(g)}</div>
         <div class="gig-slot">${g.night ? 'Night shift · ' : ''}${slot(g)}</div>
       </div>
-      <div class="gig-pay"><b>${inr(g.pay)}</b><span>${inr(g.pay / g.hrs)}/hr</span></div>
+      <div class="gig-pay"><b>${inr(g.pay)}</b><span>${g.partner ? 'per order' : inr(g.pay / g.hrs) + '/hr'}</span></div>
     </div>
     <div class="gig-meta">${g.partner ? `<span class="pill partner">${esc(g.partner)}</span>` : ''}<span class="pill inst">⚡ Instant pay</span>${tags}</div>
     ${mode === 'feed' ? `<div class="gig-actions"><button class="btn ghost" data-act="skip">Skip</button><button class="btn primary" data-act="take">Accept</button></div>` : ''}
@@ -258,29 +293,54 @@ function skillChips(sel) {
 }
 function renderOnboard() {
   $('#onboard').classList.remove('hidden');
-  const box = $('#ob-skills');
-  box.innerHTML = skillChips(S.skills);
-  if (S.profile.fullName && !$('#ob-name').value) $('#ob-name').value = S.profile.fullName;
-  const check = () => { $('#ob-go').disabled = !($('#ob-name').value.trim() && S.skills.length); };
-  check();
-  box.onclick = e => {
-    const c = e.target.closest('.chip'); if (!c) return;
-    const k = c.dataset.k;
-    S.skills = S.skills.includes(k) ? S.skills.filter(x => x !== k) : [...S.skills, k];
-    c.classList.toggle('on'); check();
+  const sel = [];
+  $('#ob-skills').innerHTML = skillChips(sel);
+  $('#ob-skills').onclick = e => { const c = e.target.closest('.chip'); if (c) c.classList.toggle('on'); };
+  $('#reg-form').onsubmit = e => {
+    e.preventDefault();
+    // Invite-only: every request needs approval, and none are being approved right now.
+    $('#reg-form').classList.add('hidden'); $('#reg-result').classList.remove('hidden');
+    window.scrollTo(0, 0);
   };
-  $('#ob-name').oninput = check;
-  $('#ob-go').onclick = () => {
-    S.name = $('#ob-name').value.trim(); if (!S.profile.fullName) S.profile.fullName = S.name;
-    S.onboarded = true; S.since = Date.now();
-    S.feed = Array.from({ length: 6 }, () => makeGig());
-    save(); boot();
-    toast('Welcome, ' + firstName() + '! Go online to get offers.');
+  $('#reg-back').onclick = () => { $('#reg-result').classList.add('hidden'); $('#reg-form').classList.remove('hidden'); };
+  $('#ob-signin').onclick = () => {
+    const P = decodeSetup($('#ob-code').value);
+    if (!P) return toast("That code didn't work");
+    applySetup(P); signIn();
   };
+}
+function signIn() {
+  if (!S.skills.length) S.skills = ['delivery', 'loading', 'packing', 'itnet', 'pcinstall', 'swupgrade', 'databackup'];
+  S.onboarded = true; S.since = S.since || Date.now(); S.city = S.city || 'Bengaluru';
+  save(); $('#onboard').classList.add('hidden'); boot();
+  toast('Signed in as ' + firstName());
 }
 const firstName = () => (S.profile.fullName || S.name || '').split(' ')[0];
 
 // ---------- Render ----------
+// ---------- Shifts (real time) ----------
+const shiftMs = (from = 0) => S.shifts.reduce((a, x) => a + Math.max(0, x.out - Math.max(x.in, from)) * (x.out > from ? 1 : 0), 0) + (S.shiftIn ? Date.now() - Math.max(S.shiftIn, from) : 0);
+const hms = ms => { const t = Math.floor(ms / 1000); return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(v => String(v).padStart(2, '0')).join(':'); };
+const hm = ms => { const m = Math.round(ms / 60000); return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+const startOfDay = (d = new Date()) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+function startShift() {
+  S.shiftIn = Date.now(); S.online = true; save(); render();
+  toast('Shift started at ' + clock(S.shiftIn) + ' · offers incoming');
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(updateNotifBtn).catch(() => {});
+  locate(true); scheduleOffer(true);
+}
+function endShift() {
+  if (S.shiftIn) S.shifts.push({ in: S.shiftIn, out: Date.now() });
+  const len = S.shiftIn ? Date.now() - S.shiftIn : 0;
+  S.shiftIn = null; S.online = false; S.shifts = S.shifts.slice(-300); save(); clearTimeout(offerTimer); render();
+  toast('Shift ended · ' + hm(len) + ' logged');
+}
+setInterval(() => {
+  if (!S.shiftIn) return;
+  const el = $('#shift-clock'); if (el) el.textContent = hms(Date.now() - S.shiftIn);
+  const lv = document.querySelector('[data-live-shift]'); if (lv) lv.textContent = hms(Date.now() - S.shiftIn);
+}, 1000);
+
 function stats() {
   const today = dayKey(Date.now());
   let todayEarn = 0, week = 0;
@@ -291,7 +351,7 @@ function stats() {
   const b = S.profile.base;
   return { todayEarn, week, done, open,
     accepted: (+b.accepted || 0) + S.accepted, completed: (+b.completed || 0) + done,
-    ongoing: (+b.ongoing || 0) + open, hours: (+b.hours || 0) + S.hoursDone };
+    ongoing: (+b.ongoing || 0) + open, hours: (+b.hours || 0) + shiftMs() / 3600000 };
 }
 
 function render() {
@@ -302,17 +362,21 @@ function render() {
   const h = new Date().getHours();
   $('#tb-hello').textContent = (h < 5 ? 'Night shift, ' : h < 12 ? 'Good morning, ' : h < 17 ? 'Good afternoon, ' : h < 21 ? 'Good evening, ' : 'Night shift, ') + firstName();
   $('#tb-dot').classList.toggle('live', S.online);
-  $('#tb-status').textContent = S.online ? 'Online · receiving offers' : 'Offline';
+  $('#tb-status').textContent = S.online ? 'On shift · ' + S.city : 'Off shift';
   const bb = $('#bell-badge'); bb.textContent = S.inbox.length; bb.classList.toggle('hidden', !S.inbox.length);
   const openJobs = S.jobs.filter(j => j.status !== 'paid');
   const jb = $('#jobs-badge'); jb.textContent = openJobs.length; jb.classList.toggle('hidden', !openJobs.length);
 
   if (curTab === 'home') {
     renderLoc();
-    $('#online-card').classList.toggle('live', S.online);
-    $('#online-toggle').classList.toggle('on', S.online);
-    $('#oc-title').textContent = S.online ? "You're online" : "You're offline";
-    $('#oc-sub').textContent = S.online ? 'Matching gigs for ' + S.skills.length + ' skill' + (S.skills.length > 1 ? 's' : '') + (S.nightFirst ? ' · night shifts first' : '') + '…' : 'Go online to start receiving gig offers';
+    const on = !!S.shiftIn;
+    $('#online-card').classList.toggle('live', on);
+    $('#shift-btn').textContent = on ? 'End shift' : 'Start shift';
+    $('#shift-btn').classList.toggle('end', on);
+    $('#oc-title').textContent = on ? 'On shift since ' + clock(S.shiftIn) : 'Off shift';
+    $('#oc-sub').textContent = on ? 'Offers for ' + S.city + ' · ' + filterLabel() : 'Today: ' + hm(shiftMs(startOfDay())) + ' worked · start a shift to get offers';
+    $('#shift-clock').classList.toggle('hidden', !on);
+    if (on) $('#shift-clock').textContent = hms(Date.now() - S.shiftIn);
     $('#h-balance').textContent = inr(S.wallet);
     $('#h-today').textContent = inr(st.todayEarn);
     $('#h-done').textContent = st.completed;
@@ -330,27 +394,38 @@ function render() {
   if (curTab === 'profile') renderProfile();
 }
 
-let gigFilter = 'all';
+function filterLabel(f = S.gigFilter) {
+  if (f === 'all') return 'all your skills';
+  if (f === 'night') return 'night jobs';
+  if (SKILLS[f]) return SKILLS[f].label;
+  return f;
+}
 function renderGigs() {
-  const f = $('#gig-filter');
-  f.innerHTML = `<button class="chip ${gigFilter === 'all' ? 'on' : ''}" data-f="all">All matches</button>` +
-    `<button class="chip ${gigFilter === 'night' ? 'on' : ''}" data-f="night">🌙 Night jobs</button>` +
-    (S.skills.includes('delivery') ? PARTNERS.map(p => `<button class="chip ${gigFilter === p.name ? 'on' : ''}" data-f="${p.name}">${esc(p.name)}</button>`).join('') : '') +
-    S.skills.map(k => `<button class="chip ${gigFilter === k ? 'on' : ''}" data-f="${k}">${SKILLS[k].ico} ${esc(SKILLS[k].label)}</button>`).join('');
-  const list = sortFeed(S.feed.filter(g => gigFilter === 'all' || (gigFilter === 'night' ? g.night : g.skill === gigFilter || g.partner === gigFilter)));
+  const f = S.gigFilter;
+  $('#city-filter').innerHTML = SERVICE.map(c => `<button class="chip ${S.city === c ? 'on' : ''}" data-c="${c}">📍 ${c}</button>`).join('');
+  $('#gig-filter').innerHTML = `<button class="chip ${f === 'all' ? 'on' : ''}" data-f="all">All matches</button>` +
+    `<button class="chip ${f === 'night' ? 'on' : ''}" data-f="night">🌙 Night jobs</button>` +
+    (S.skills.includes('delivery') ? PARTNERS.map(p => `<button class="chip ${f === p.name ? 'on' : ''}" data-f="${p.name}">${esc(p.name)}</button>`).join('') : '') +
+    S.skills.map(k => `<button class="chip ${f === k ? 'on' : ''}" data-f="${k}">${SKILLS[k].ico} ${esc(SKILLS[k].label)}</button>`).join('');
+  const list = sortFeed(S.feed.filter(matchesFilter));
+  $('#gig-count').textContent = freshCount(f).toLocaleString('en-IN') + ' more unique gigs in ' + S.city + ' for this filter. Offers follow the filter you pick here.';
   $('#gig-list').innerHTML = list.length ? list.map(g => gigCard(g, 'feed')).join('') : `<div class="empty">Nothing here yet. Tap Refresh.</div>`;
 }
-$('#gig-filter').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { gigFilter = c.dataset.f; renderGigs(); } });
+const matchesFilter = g => g.city === S.city && (S.gigFilter === 'all' || (S.gigFilter === 'night' ? g.night : g.skill === S.gigFilter || g.partner === S.gigFilter));
+$('#gig-filter').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  S.gigFilter = c.dataset.f; save();
+  if (S.feed.filter(matchesFilter).length < 4) { for (let i = 0; i < 6; i++) S.feed.unshift(makeGig()); S.feed = S.feed.slice(0, 40); save(); }
+  renderGigs(); toast('Offers now: ' + filterLabel());
+});
+$('#city-filter').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  S.city = c.dataset.c; save(); syncFeed(); renderGigs();
+});
 $('#refresh-gigs').onclick = () => {
-  const n = ri(3, 5);
-  for (let i = 0; i < n; i++) {
-    const p = PARTNERS.find(x => x.name === gigFilter);
-    let g;
-    if (p) { do { g = makeGig('delivery'); } while (g.partner !== p.name); }
-    else g = makeGig(SKILLS[gigFilter] ? gigFilter : undefined, gigFilter === 'night');
-    S.feed.unshift(g);
-  }
-  S.feed = S.feed.slice(0, 24); save(); renderGigs(); toast(n + ' new gigs found');
+  const n = ri(4, 6);
+  for (let i = 0; i < n; i++) S.feed.unshift(makeGig());
+  S.feed = S.feed.slice(0, 40); save(); renderGigs(); toast(n + ' new gigs found');
 };
 
 let jobsFilter = 'open';
@@ -369,18 +444,29 @@ function jobCard(j) {
 }
 const progress = j => Math.min(1, (Date.now() - j.startedAt) / (j.gig.hrs * SIM_SEC_PER_HR * 1000));
 const remaining = j => Math.max(0, j.gig.hrs * SIM_SEC_PER_HR - (Date.now() - j.startedAt) / 1000);
+function renderShifts() {
+  const today = startOfDay(), week = startOfDay() - 6 * 86400000;
+  const rows = S.shifts.slice().reverse().slice(0, 60).map(x => {
+    const d = new Date(x.in).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    return `<div class="shift-row"><span>${d}<br><span class="muted tiny">${clock(x.in)} – ${clock(x.out)}</span></span><b>${hm(x.out - x.in)}</b></div>`;
+  }).join('');
+  $('#jobs-list').innerHTML = `<div class="stats3"><div><span class="muted">Today</span><b>${hm(shiftMs(today))}</b></div><div><span class="muted">Last 7 days</span><b>${hm(shiftMs(week))}</b></div><div><span class="muted">Shifts logged</span><b>${S.shifts.length + (S.shiftIn ? 1 : 0)}</b></div></div>` +
+    (S.shiftIn ? `<div class="shift-row live"><span>On shift now<br><span class="muted tiny">Started ${clock(S.shiftIn)}</span></span><b data-live-shift>${hms(Date.now() - S.shiftIn)}</b></div>` : '') +
+    (rows || (S.shiftIn ? '' : `<div class="empty">No shifts yet. Tap Start shift on Home when you begin work.</div>`));
+}
 function renderJobs() {
   $$('#jobs-seg button').forEach(b => b.classList.toggle('on', b.dataset.f === jobsFilter));
-  const list = S.jobs.filter(j => jobsFilter === 'open' ? j.status !== 'paid' : j.status === 'paid').slice().reverse();
-  $('#jobs-list').innerHTML = list.length ? list.map(jobCard).join('') :
-    `<div class="empty">${jobsFilter === 'open' ? 'No jobs yet. Go online and accept an offer.' : 'Completed jobs show up here.'}</div>`;
+  if (jobsFilter === 'done') { $('#jobs-list').innerHTML = `<div class="empty"><b>Completed jobs: N/A</b><br>History cleared.</div>`; return; }
+  if (jobsFilter === 'shifts') { renderShifts(); return; }
+  const list = S.jobs.filter(j => j.status !== 'paid').slice().reverse();
+  $('#jobs-list').innerHTML = list.length ? list.map(jobCard).join('') : `<div class="empty">No jobs yet. Start a shift and accept an offer.</div>`;
 }
 $('#jobs-seg').onclick = e => { const b = e.target.closest('button'); if (b) { jobsFilter = b.dataset.f; renderJobs(); } };
 
 function renderWallet() {
   const st = stats();
   $('#w-balance').textContent = inr(S.wallet);
-  $('#w-week').textContent = inr(st.week); $('#w-life').textContent = inr(S.lifetime); $('#w-out').textContent = inr(S.cashedOut);
+  $('#w-week').textContent = inr(st.week);
   const days = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
@@ -439,7 +525,7 @@ $('#p-skills').onclick = e => {
   const k = c.dataset.k;
   if (S.skills.includes(k) && S.skills.length === 1) return toast('Keep at least one skill');
   S.skills = S.skills.includes(k) ? S.skills.filter(x => x !== k) : [...S.skills, k];
-  if (gigFilter !== 'all' && SKILLS[gigFilter] && !S.skills.includes(gigFilter)) gigFilter = 'all';
+  if (S.gigFilter !== 'all' && SKILLS[S.gigFilter] && !S.skills.includes(S.gigFilter)) S.gigFilter = 'all';
   save(); renderProfile();
 };
 $('#freq-seg').onclick = e => { const b = e.target.closest('button'); if (b) { S.freq = b.dataset.v; save(); renderProfile(); scheduleOffer(true); toast('Offer frequency: ' + b.textContent); } };
@@ -509,7 +595,7 @@ $('#notif-btn').onclick = async () => {
 let offerTimer = null, offerTick = null, current = null, offerLeft = 0;
 function scheduleOffer(reset) {
   clearTimeout(offerTimer);
-  if (!S.online) return;
+  if (!S.online || !S.shiftIn) return;
   const [a, b] = FREQ[S.freq] || FREQ.normal;
   offerTimer = setTimeout(fireOffer, (reset ? rnd(3, 8) : rnd(a, b)) * 1000);
 }
@@ -653,16 +739,7 @@ $('#bell').onclick = () => { $('#inbox').classList.remove('hidden'); renderInbox
 $('#inbox-close').onclick = () => $('#inbox').classList.add('hidden');
 $('#inbox').onclick = e => { if (e.target.id === 'inbox') $('#inbox').classList.add('hidden'); };
 
-// Online toggle
-$('#online-toggle').onclick = () => {
-  S.online = !S.online; save(); render();
-  if (S.online) {
-    toast('You are online · offers incoming');
-    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(updateNotifBtn).catch(() => {});
-    locate(true);
-    scheduleOffer(true);
-  } else { clearTimeout(offerTimer); toast('You are offline'); }
-};
+$('#shift-btn').onclick = () => { S.shiftIn ? endShift() : startShift(); };
 
 // ---------- Boot ----------
 function boot() {
@@ -671,17 +748,18 @@ function boot() {
   if (location.hash.startsWith('#setup=')) {
     const P = decodeSetup(location.hash);
     history.replaceState(null, '', location.pathname);
-    if (P) { applySetup(P); setTimeout(() => toast('Profile set up on this phone'), 400); }
+    if (P) { applySetup(P); if (!S.onboarded) { signIn(); return; } setTimeout(() => toast('Profile set up on this phone'), 400); }
   }
   if (!S.onboarded) { renderOnboard(); return; }
   $('#onboard').classList.add('hidden');
   ['#topbar', '#main', '#tabbar'].forEach(s => $(s).classList.remove('hidden'));
+  syncFeed();
   locate(false).then(() => {
-    syncFeed();
     if (S.feed.length < 4) { for (let i = 0; i < 6; i++) S.feed.push(makeGig()); save(); render(); }
   });
   go('home');
-  if (S.online) scheduleOffer(true);
+  if (S.online && !S.shiftIn) { S.online = false; save(); }
+  if (S.shiftIn) scheduleOffer(true);
   const q = new URLSearchParams(location.search);
   if (q.get('gig')) { handleNotifAction(q.get('act') || 'accept', q.get('gig')); history.replaceState(null, '', location.pathname); }
 }

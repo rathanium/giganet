@@ -23,16 +23,26 @@
     <div class="ob-hero">
       <div class="logo-badge">⚡</div>
       <h1>Work today.<br>Get paid today.</h1>
-      <p class="muted">Pick the skills you have. We'll send daily-wage gigs that match.</p>
+      <p class="muted">D2W is invite-only. Request access with your invite code. Every registration is reviewed before it's approved.</p>
     </div>
-    <label class="field">
-      <span>Your name</span>
-      <input id="ob-name" maxlength="24" placeholder="e.g. Ravi" autocomplete="off">
-    </label>
-    <div class="field"><span>Your skills <em class="muted">(pick at least one)</em></span>
-      <div id="ob-skills" class="chips"></div>
+    <form id="reg-form" class="reg">
+      <label class="field"><span>Full name</span><input id="ob-name" maxlength="40" autocomplete="off" required></label>
+      <label class="field"><span>Mobile number</span><input id="reg-phone" type="tel" inputmode="tel" maxlength="15" required></label>
+      <label class="field"><span>Invite code</span><input id="reg-code" maxlength="20" autocomplete="off" required placeholder="From the person who invited you"></label>
+      <div class="field"><span>Your skills</span><div id="ob-skills" class="chips"></div></div>
+      <button id="ob-go" class="btn primary big" type="submit">Request access</button>
+    </form>
+    <div id="reg-result" class="alert-card inline hidden">
+      <div class="alert-ico">⏳</div>
+      <h2>Registration not approved</h2>
+      <p class="muted">Currently not accepting any new registrants, sorry for the inconvenience.</p>
+      <button class="btn ghost" id="reg-back" type="button">OK</button>
     </div>
-    <button id="ob-go" class="btn primary big" disabled>Start earning</button>
+    <details class="import member">
+      <summary>Already a member? Sign in with your setup code</summary>
+      <textarea id="ob-code" rows="3" placeholder="Paste your setup code"></textarea>
+      <button type="button" class="btn ghost sm" id="ob-signin">Sign in</button>
+    </details>
   </section>
 
   <!-- Main shell -->
@@ -56,10 +66,11 @@
       <button class="loc-strip" id="loc-strip"><span id="loc-txt">📍 Checking location…</span><span class="muted tiny">Service cities: Bengaluru · Mumbai · Hyderabad</span></button>
       <div class="online-card" id="online-card">
         <div>
-          <div class="oc-title" id="oc-title">You're offline</div>
-          <div class="oc-sub" id="oc-sub">Go online to start receiving gig offers</div>
+          <div class="oc-title" id="oc-title">Off shift</div>
+          <div class="oc-sub" id="oc-sub">Start your shift to receive gig offers</div>
+          <div class="shift-clock hidden" id="shift-clock">00:00:00</div>
         </div>
-        <button class="toggle" id="online-toggle" aria-label="Go online"><span></span></button>
+        <button class="btn primary shift-btn" id="shift-btn">Start shift</button>
       </div>
 
       <div class="wallet-card">
@@ -87,7 +98,9 @@
     <!-- GIGS -->
     <section class="tab hidden" data-tab="gigs">
       <div class="sec-head"><h2>Gigs near you</h2><button class="link" id="refresh-gigs">↻ Refresh</button></div>
+      <div class="chips scroll" id="city-filter"></div>
       <div class="chips scroll" id="gig-filter"></div>
+      <div class="tiny muted" id="gig-count"></div>
       <div id="gig-list" class="list"></div>
     </section>
 
@@ -96,6 +109,7 @@
       <div class="seg" id="jobs-seg">
         <button class="on" data-f="open">Upcoming & active</button>
         <button data-f="done">Completed</button>
+        <button data-f="shifts">Shift log</button>
       </div>
       <div id="jobs-list" class="list"></div>
     </section>
@@ -110,8 +124,8 @@
       </div>
       <div class="stats3">
         <div><span class="muted">This week</span><b id="w-week">₹0</b></div>
-        <div><span class="muted">Lifetime</span><b id="w-life">₹0</b></div>
-        <div><span class="muted">Cashed out</span><b id="w-out">₹0</b></div>
+        <div><span class="muted">Lifetime</span><b>N/A</b><em class="nd">Cannot be disclosed</em></div>
+        <div><span class="muted">Cashed out</span><b>N/A</b><em class="nd">Cannot be disclosed</em></div>
       </div>
       <div class="card">
         <div class="sec-head small"><h3>Last 7 days</h3></div>
@@ -189,6 +203,10 @@
             <option value="Mysuru">Test: Mysuru</option>
           </select>
         </div>
+      </div>
+      <div class="card">
+        <h3>About</h3>
+        <p class="tiny muted">D2W Gigs is a personal prototype. Gigs, offers, pay and the wallet are sample data generated on this phone. No real jobs, payments or accounts are connected.</p>
       </div>
       <button class="btn danger" id="reset">Reset all data</button>
       <p class="tiny muted center">D2W Gigs · personal prototype · profile and data stay on this phone</p>
