@@ -53,7 +53,7 @@ const SERVICE_KM = 45;
 const OTHER = [['Mysuru',12.2958,76.6394],['Mandya',12.5218,76.8951],['Tumakuru',13.3379,77.1173],['Hosur',12.7409,77.8253],['Kolar',13.1360,78.1292],['Hassan',13.0072,76.0962],['Mangaluru',12.9141,74.8560],['Udupi',13.3409,74.7421],['Shivamogga',13.9299,75.5681],['Davanagere',14.4644,75.9218],['Hubballi',15.3647,75.1240],['Belagavi',15.8497,74.4977],['Ballari',15.1394,76.9214],['Kalaburagi',17.3297,76.8343],['Chennai',13.0827,80.2707],['Vellore',12.9165,79.1325],['Coimbatore',11.0168,76.9558],['Ooty',11.4102,76.6950],['Madurai',9.9252,78.1198],['Kochi',9.9312,76.2673],['Thiruvananthapuram',8.5241,76.9366],['Kozhikode',11.2588,75.7804],['Tirupati',13.6288,79.4192],['Vijayawada',16.5062,80.6480],['Visakhapatnam',17.6868,83.2185],['Warangal',17.9689,79.5941],['Kurnool',15.8281,78.0373],['Pune',18.5204,73.8567],['Nashik',19.9975,73.7898],['Thane',19.2183,72.9781],['Navi Mumbai',19.0330,73.0297],['Panaji',15.4909,73.8278],['Nagpur',21.1458,79.0882],['Aurangabad',19.8762,75.3433],['Surat',21.1702,72.8311],['Ahmedabad',23.0225,72.5714],['Delhi',28.7041,77.1025],['Jaipur',26.9124,75.7873],['Kolkata',22.5726,88.3639],['Lucknow',26.8467,80.9462]];
 
 const CLIENTS = ['Verified homeowner', 'Local shop owner', 'Housing society', 'Small business', 'Event company', 'Warehouse partner', 'Repeat client', 'Office manager', 'Startup team', 'Café owner'];
-const FREQ = { chill: [45, 90], normal: [15, 40], rush: [6, 14] };
+const FREQ = { chill: [30, 60], normal: [8, 25], rush: [3, 9] };
 const OFFER_SECS = 20;
 const SIM_SEC_PER_HR = 20; // work timer is fast-forwarded: 1 hour of work = 20 seconds
 
@@ -595,16 +595,27 @@ $('#notif-btn').onclick = async () => {
 
 // ---------- Offers ----------
 let offerTimer = null, offerTick = null, current = null, offerLeft = 0;
+// Random gaps: irregular spacing, sometimes a burst of offers back to back.
+// After 9 PM (until 4 AM) offers come about 2.5x as often, with more bursts.
+function nextGap(a, b) {
+  const h = new Date().getHours(), night = h >= 21 || h < 4;
+  const burst = Math.random() < (night ? 0.3 : 0.15);
+  if (burst) return rnd(2, 5);
+  const mean = (a + b) / 2 * (night ? 0.4 : 1);
+  const gap = -Math.log(1 - Math.random()) * mean;          // exponential: unpredictable timing
+  return Math.min(Math.max(gap, night ? 2 : a * 0.4), b * (night ? 0.8 : 1.6));
+}
 function scheduleOffer(reset) {
   clearTimeout(offerTimer);
   if (!S.online || !S.shiftIn) return;
   const [a, b] = FREQ[S.freq] || FREQ.normal;
-  offerTimer = setTimeout(fireOffer, (reset ? rnd(3, 8) : rnd(a, b)) * 1000);
+  offerTimer = setTimeout(fireOffer, (reset ? rnd(2, 6) : nextGap(a, b)) * 1000);
 }
 function fireOffer() {
   if (!S.online) return;
   if (current) {
     const g = makeGig(); S.inbox.unshift(g); S.inbox = S.inbox.slice(0, 25); save(); render();
+    if (document.hidden) systemNotify(g); else { chime('offer'); toast('New offer waiting in 🔔 · ' + inr(g.pay)); }
     scheduleOffer(); return;
   }
   showOffer(makeGig());
@@ -643,7 +654,7 @@ async function systemNotify(g) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const title = `${g.night ? '🌙 Night · ' : ''}${inr(g.pay)} · ${g.title}`;
   const body = `${g.partner ? g.partner + ' · ' : ''}${g.area}, ${g.city} · ${g.dist} km · ${slot(g)}. Tap to accept.`;
-  const opts = { body, tag: 'd2w-offer', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', vibrate: [200, 80, 200], data: { gigId: g.id },
+  const opts = { body, tag: 'd2w-' + g.id, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', vibrate: [200, 80, 200], data: { gigId: g.id },
     actions: [{ action: 'accept', title: 'Accept' }, { action: 'decline', title: 'Decline' }] };
   if (!S.inbox.some(x => x.id === g.id)) { S.inbox.unshift(g); save(); } // survives the app being closed
   try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(title, opts); }
