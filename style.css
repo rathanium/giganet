@@ -247,3 +247,4 @@ body,.card,.gig,.goal,.online-card,#topbar,#tabbar{transition:background-color .
 .notif-banner{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;border-radius:14px;background:rgba(255,194,75,.14);border:1px solid rgba(255,194,75,.45);font-size:13px;font-weight:600}
 .notif-banner .btn{flex-shrink:0}
 .tone-ctl{display:flex;gap:6px;align-items:center}
+.offer-queue{margin-top:10px;font-size:12px;font-weight:700;color:var(--coral);text-align:center}

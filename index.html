@@ -166,6 +166,7 @@
           <button data-v="chill">Chill</button>
           <button data-v="normal">Normal</button>
           <button data-v="rush">Rush hour</button>
+          <button data-v="nonstop">Nonstop</button>
         </div>
         <div class="row-set">
           <span>Receive gig offers</span>
@@ -195,7 +196,7 @@
           <span>Check notifications work</span>
           <button class="btn ghost sm" id="test-notif">Send test</button>
         </div>
-        <p class="tiny muted" id="notif-help">Offers arrive at random times, about 2.5× more often from 9 PM to 4 AM. They show as phone notifications while the app is open or in the background.</p>
+        <p class="tiny muted" id="notif-help">Offers arrive every few seconds at random, about 2.5× more often from 9 PM to 4 AM. They show as phone notifications while the app is open or in the background.</p>
         <div class="row-set">
           <span>Daily goal</span>
           <select id="goal-sel">
@@ -241,6 +242,7 @@
       <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="ring-bg"/><circle cx="18" cy="18" r="15.5" class="ring-fg" id="offer-ring"/><text x="18" y="22" id="offer-count">20</text></svg>
     </div>
     <div id="offer-body"></div>
+    <div class="offer-queue hidden" id="offer-queue"></div>
     <div class="offer-actions">
       <button class="btn ghost" id="offer-decline">Decline</button>
       <button class="btn primary" id="offer-accept">Accept</button>
