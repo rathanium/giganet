@@ -515,6 +515,7 @@ function renderProfile() {
   $('#goal-sel').value = String(S.goal);
   $('#loc-sel').value = S.locMode;
   updateNotifBtn();
+  $('#invite-note').textContent = (S.invites ? S.invites + ' invite' + (S.invites > 1 ? 's' : '') + ' sent · ' : '') + 'New registrations need approval before they can work.';
 }
 $('#p-skills').onclick = e => {
   const c = e.target.closest('.chip'); if (!c) return;
@@ -533,6 +534,20 @@ $('#loc-sel').onchange = e => { S.locMode = e.target.value; S.loc = null; save()
 $('#reset').onclick = () => {
   if (!confirm('Erase wallet, jobs and profile on this phone?')) return;
   localStorage.removeItem(KEY); location.reload();
+};
+
+// Send invite: shares the plain app link and a fresh invite code (never the private setup data)
+$('#send-invite').onclick = async () => {
+  const code = 'D2W-' + Math.random().toString(36).slice(2, 6).toUpperCase() + ri(10, 99);
+  const url = location.origin + location.pathname.replace(/index\.html$/, '');
+  const text = `${firstName()} invited you to D2W Gigs, daily-wage work you can pick by skill. Register with invite code ${code}:`;
+  let shared = false;
+  try { if (navigator.share) { await navigator.share({ title: 'Join D2W Gigs', text, url }); shared = true; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  if (!shared) {
+    try { await navigator.clipboard.writeText(text + ' ' + url); toast('Invite copied · paste it in any chat'); }
+    catch { toast('Invite code: ' + code); }
+  } else toast('Invite sent');
+  S.invites = (S.invites || 0) + 1; save(); renderProfile();
 };
 
 // Edit profile
